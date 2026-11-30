@@ -2,9 +2,9 @@
 
 Промпты лежат в [bake-off.json](bake-off.json) — это файл прогона для
 [mac/scripts/dt_generate.py](../mac/scripts/dt_generate.py). Зачем сравниваем и как оцениваем —
-шаг 4 в [.claude/develop/mac/plan.md](../.claude/develop/mac/plan.md).
+шаг 4 в [.agents/develop/mac/plan.md](../.agents/develop/mac/plan.md).
 
-**Что рисуем**, описано в карточках [.claude/vibe-description/](../.claude/vibe-description/):
+**Что рисуем**, описано в карточках [.agents/vibe-description/](../.agents/vibe-description/):
 там мир, места и персонажи. `id` промпта совпадает с `id` карточки.
 
 > **Демо-концепт, предварительный** (Павел, 03.11.2026). Персонажи, места и мир ещё поменяются
@@ -45,7 +45,7 @@
 - У FLUX и Anima Turbo CFG = 1, поэтому негатив у них не работает. Всё, чего не должно быть,
   пишем в позитив: `no people`, `plain white background`, `No text or labels`.
 - Правила промпт-ядра (никаких имён, чисел и реальных стран) — в
-  [vibe-description/README.md](../.claude/vibe-description/README.md#правила-для-промпт-ядра).
+  [vibe-description/README.md](../.agents/vibe-description/README.md#правила-для-промпт-ядра).
 
 ## История версий
 
@@ -66,7 +66,7 @@
 
 ### v2 — мир уточнён, 03.11.2026
 
-Павел описал мир: [world.md](../.claude/vibe-description/world.md). Неон, улочки как в
+Павел описал мир: [world.md](../.agents/vibe-description/world.md). Неон, улочки как в
 Гонконге и старом Нью-Йорке, не Россия; Y2K — эстетика, а не «российские нулевые».
 
 - `russia`, хрущёвки и «Лады» убраны. Во всех фонах — палитра мира: пурпурный неон, янтарные

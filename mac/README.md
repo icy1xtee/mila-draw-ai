@@ -1,7 +1,7 @@
 # mac — MacBook Air 13" M4, 24 ГБ
 
 Локальная работа на Mac. Почему роли распределены именно так, объясняет
-[.claude/research/01-hardware.md](../.claude/research/01-hardware.md).
+[.agents/research/01-hardware.md](../.agents/research/01-hardware.md).
 
 ## Роль
 
@@ -47,7 +47,7 @@
 
 Draw Things → Advanced → **API Server**: HTTP, порт 7860, localhost. Пока приложение открыто и
 сервер включён, генерировать можно без интерфейса. Так идут замеры и сравнение моделей, так же
-генерирует Claude Code.
+генерацию можно запускать из Codex.
 
 ```sh
 python3 mac/scripts/dt_generate.py mac/scripts/smoke.json
@@ -57,7 +57,7 @@ python3 mac/scripts/dt_generate.py mac/scripts/smoke.json
   Читает файл прогона, рисует каждую картинку через `POST /sdapi/v1/txt2img` и кладёт результат
   в `content/` по назначению: тесты — в `content/benchmarks/<дата>-<прогон>/`, работа — в
   `content/generated/<дата>/<назначение>/`. Устройство `content/` и правила — в
-  [.claude/develop/mac/content.md](../.claude/develop/mac/content.md). В папке прогона:
+  [.agents/develop/mac/content.md](../.agents/develop/mac/content.md). В папке прогона:
   - `<модель>_<промпт>_<seed>.png` и рядом `.json` — параметры, время, пиковая память Draw
     Things и рост свопа. Пик памяти не учитывает веса, отображённые с диска, поэтому
     признак «не влезает» — рост свопа;
@@ -95,7 +95,7 @@ python3 mac/scripts/dt_generate.py mac/scripts/smoke.json
 - каждая генерация, и через API тоже, остаётся ещё и в истории проекта Draw Things, ≈ 1,7 МБ на
   картинку. Чистит её [`scripts/dt_clean.sh`](scripts/dt_clean.sh): без `--yes` показывает
   список, с `--yes` переносит проекты в Корзину, если Draw Things закрыт. Подробнее — в
-  [content.md](../.claude/develop/mac/content.md#копии-в-самом-draw-things-и-очистка).
+  [content.md](../.agents/develop/mac/content.md#копии-в-самом-draw-things-и-очистка).
 
 ## Krita → ComfyUI на MSI
 

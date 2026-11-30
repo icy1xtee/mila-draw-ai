@@ -5,7 +5,7 @@ ComfyUI must be running (msi/scripts/comfy_start.bat). The run file is the same 
 Mac (mac/scripts/dt_generate.py): name, purpose, models, seeds, prompts. msi/catalog/models.json
 holds each model's files and settings for ComfyUI; the graph for each model family
 is built here. Images go to the repo's content/ folder, laid out as
-.claude/develop/mac/content.md describes: content/benchmarks/<date>-<run>/ for tests,
+.agents/develop/mac/content.md describes: content/benchmarks/<date>-<run>/ for tests,
 content/generated/<date>/<purpose>/ for the rest. Every image is saved as
 <model>_<prompt>_<seed>.png with a .json beside it (the exact graph sent, time and memory), and
 the same record goes to log.jsonl in that folder. Images that already exist are skipped, so an

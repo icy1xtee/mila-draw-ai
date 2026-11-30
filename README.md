@@ -10,13 +10,11 @@
 
 ## Статус
 
-**Первые шаги на Mac.** Модели, инструменты и роли машин выбраны в ресерче. На Mac стоят Draw
-Things и четыре модели, генерация идёт из терминала через API. Дальше — замеры скорости и
-сравнение моделей на одном наборе фонов и спрайтов (план —
-[.claude/develop/mac/plan.md](.claude/develop/mac/plan.md)).
+**Mac.** Draw Things и генерация из терминала через API описаны в
+[плане Mac](.agents/develop/mac/plan.md).
 
-**MSI** (07.11.2026): железо проверено, идёт настройка ComfyUI. Сравнение моделей будет на MSI,
-после настройки ComfyUI (план — [.claude/develop/msi/plan.md](.claude/develop/msi/plan.md)).
+**MSI.** ComfyUI настроен, [сравнение моделей](.agents/research/05-bake-off.md) завершено.
+Работа над Mila Draw AI, каталогом моделей и LoRA описана в [плане MSI](.agents/develop/msi/plan.md).
 
 ## Запуск и остановка studio (MSI)
 
@@ -46,16 +44,19 @@ Things и четыре модели, генерация идёт из терми
 ```
 mila-draw-ai/
 ├── README.md              этот файл
+├── AGENTS.md              инструкции для Codex и ссылки для начала сессии
 ├── studio.bat             запуск и остановка ComfyUI и Mila Draw AI на MSI
-├── .claude/
-│   ├── CLAUDE.md          контекст для Claude Code: о проекте, правила, машины
+├── .agents/
+│   ├── AGENTS.md          указатель документации
 │   ├── vibe-description/  мир, места, персонажи: исходники и карточки для промптов
 │   ├── develop/           планы работ по машинам: шаги, статусы, журнал
 │   │   ├── mac/
 │   │   │   ├── plan.md
 │   │   │   └── content.md правила папки content/
 │   │   └── msi/
-│   │       └── plan.md
+│   │       ├── plan.md
+│   │       ├── task-creation-1/         подбор стиля и инструкция по созданию персонажа
+│   │       └── chat-export-2026-11-30/  архив беседы о настройке и работе на MSI
 │   └── research/          ресерч (28.10.2026)
 │       ├── README.md      краткие выводы — начинать отсюда
 │       ├── 01-hardware.md что тянет MacBook и MSI, роли машин
@@ -89,7 +90,7 @@ mila-draw-ai/
 | Машина                                                    | Роль                                                                 | Главное ПО                                  |
 | --------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- |
 | [MacBook Air M4, 24 ГБ](mac/README.md)                    | черновики, точечные правки, правки по инструкции, рисование в Krita, проверка цвета | Draw Things, Krita + Krita AI Diffusion     |
-| [MSI Katana 17 B12VFK](msi/README.md) (RTX 4060 8 ГБ)    | основная станция: генерация, пачки фонов и спрайтов, обучение LoRA, сервер ComfyUI для Mac и Claude Code | ComfyUI, VNCCS, OneTrainer, sd-scripts      |
+| [MSI Katana 17 B12VFK](msi/README.md) (RTX 4060 8 ГБ)    | основная станция: генерация, пачки фонов и спрайтов, обучение LoRA, сервер ComfyUI для Mac и Codex | ComfyUI, VNCCS, OneTrainer, sd-scripts      |
 
 Работа на машине начинается с README её папки. Задача, которую выполняют на конкретной машине,
 лежит в её папке; общее — в корне.
@@ -104,7 +105,7 @@ mila-draw-ai/
 | **Qwen-Image-2.1**                           | эксперименты, прозрачный фон; некоммерческая лицензия    |
 
 Почему именно эти и чем они хуже других — в
-[.claude/research/02-models.md](.claude/research/02-models.md).
+[.agents/research/02-models.md](.agents/research/02-models.md).
 
 ## Как идёт работа
 
@@ -117,8 +118,8 @@ mila-draw-ai/
 4. **Доводка** художником и проверка цвета на Mac.
 5. **Экспорт** в WebP → `on-the-other-side-webapp/src/assets/`.
 
-Claude Code может управлять ComfyUI на MSI через MCP ([comfyui-mcp](https://github.com/artokun/comfyui-mcp))
-и брать описания персонажей и локаций из «библии» в этом репо.
+Для работы с ComfyUI из Codex есть [скрипт генерации](msi/scripts/comfy_generate.py).
+Подключение через MCP запланировано в шаге 12 [плана MSI](.agents/develop/msi/plan.md).
 
 ## Что не кладём в репозиторий
 
@@ -128,12 +129,12 @@ Claude Code может управлять ComfyUI на MSI через MCP ([comf
   - референсы и датасеты для обучения — рисунки Милы, соавтора проекта, и чужие картинки для
     мудборда, на которые у нас нет прав.
 
-  Как устроена папка — [.claude/develop/mac/content.md](.claude/develop/mac/content.md).
+  Как устроена папка — [.agents/develop/mac/content.md](.agents/develop/mac/content.md).
 
 ## Лицензии
 
 Модели лицензированы по-разному. Если игра будет продаваться, Qwen-Image-2.1 и NoobAI-XL не
 подойдут без отдельной лицензии. Таблица — в
-[.claude/research/04-pipeline.md](.claude/research/04-pipeline.md#лицензии-решить-заранее).
+[.agents/research/04-pipeline.md](.agents/research/04-pipeline.md#лицензии-решить-заранее).
 
 Документация проекта — на русском.

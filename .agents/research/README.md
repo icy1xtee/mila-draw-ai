@@ -49,6 +49,7 @@ semi-realism anime для «On the Other Side»:
 | [02-models.md](02-models.md)           | шорт-лист моделей 2026, сравнение, лицензии, итог по каждому требованию           |
 | [03-tools.md](03-tools.md)             | интерфейсы, VNCCS, тренеры LoRA, утилиты, MCP-связка — со звёздами GitHub         |
 | [04-pipeline.md](04-pipeline.md)       | конвейер под новеллу, разрешения под webapp, план первых шагов, открытые вопросы  |
+| [05-bake-off.md](05-bake-off.md)       | результаты сравнения моделей на MSI                                             |
 | [sources.md](sources.md)               | источники                                                                        |
 
 ## Оговорки

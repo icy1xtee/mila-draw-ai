@@ -1,8 +1,8 @@
 # msi — MSI Katana 17 B12VFK
 
 Локальная работа на MSI. Почему роли распределены именно так, объясняет
-[.claude/research/01-hardware.md](../.claude/research/01-hardware.md). План работ —
-[.claude/develop/msi/plan.md](../.claude/develop/msi/plan.md).
+[.agents/research/01-hardware.md](../.agents/research/01-hardware.md). План работ —
+[.agents/develop/msi/plan.md](../.agents/develop/msi/plan.md).
 
 ## Конфигурация
 
@@ -39,7 +39,7 @@
 - ComfyUI;
 - пачки фонов и спрайтов (VNCCS);
 - обучение LoRA на Illustrious и Anima;
-- сервер ComfyUI для Krita на Mac и для Claude Code (через comfyui-mcp).
+- сервер ComfyUI для Krita на Mac и для Codex (через comfyui-mcp).
 
 LoRA для больших моделей (FLUX 3 Klein, Qwen) проще учить в облаке.
 
@@ -48,7 +48,7 @@ LoRA для больших моделей (FLUX 3 Klein, Qwen) проще учи
 1. **Драйвер NVIDIA** — свежий. Проверить `nvidia-smi` в PowerShell: видна карта и её память.
 2. **Git.**
 3. **ComfyUI** — portable-сборка для NVIDIA из [репозитория](https://github.com/Comfy-Org/ComfyUI)
-   в `C:\AI\ComfyUI\` (почему не Desktop — в [плане](../.claude/develop/msi/plan.md), шаг 2).
+   в `C:\AI\ComfyUI\` (почему не Desktop — в [плане](../.agents/develop/msi/plan.md), шаг 2).
    Python для наших скриптов — через `uv`. Стоит **v0.44.0** (07.11.2026).
    - Установка: скачать `ComfyUI_windows_portable_nvidia.7z` из релиза, распаковать
      `C:\Windows\System32\tar.exe -xf <архив>` в `C:\AI\`, папку переименовать в `ComfyUI`.
@@ -75,7 +75,7 @@ LoRA для больших моделей (FLUX 3 Klein, Qwen) проще учи
 Займёт ≈ 80–120 ГБ на диске — **на SSD целиком не помещается.** Ставим только Illustrious,
 Anima, FLUX 3 Klein и утилиты (≈ 40 ГБ), Qwen-Image — нет; после сравнения моделей проигравших
 удаляем. Порядок —
-в [плане](../.claude/develop/msi/plan.md).
+в [плане](../.agents/develop/msi/plan.md).
 
 | Модель                                             | Для чего                                         | Примечание                                                     |
 | -------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
@@ -119,7 +119,7 @@ C:\AI\ComfyUI\python_embeded\python.exe -I msi\scripts\comfy_generate.py prompts
 - Модели, файлы и параметры — [catalog/models.json](catalog/models.json). Граф для каждого
   семейства собирается в [scripts/comfy_generate.py](scripts/comfy_generate.py).
 - Картинки, `.json` и `log.jsonl` попадают в `content/` по правилам
-  [content.md](../.claude/develop/mac/content.md). Готовые картинки скрипт пропускает,
+  [content.md](../.agents/develop/mac/content.md). Готовые картинки скрипт пропускает,
   `--force` рисует их заново, `--out <папка>` продолжает старый прогон.
 - WAI v17 лежит в `checkpoints/` под именем с Civitai `WAI-Nsfw-Illustrious-17.safetensors`,
   SHA256 сверен.
@@ -131,7 +131,7 @@ C:\AI\ComfyUI\python_embeded\python.exe -I msi\scripts\comfy_generate.py prompts
   апскейлить.
 - Windows: длинные пути включены (`LongPathsEnabled = 1`, 07.11.2026) — без них ломаются
   некоторые custom nodes и pip. Домашний Wi-Fi — профиль «Частная».
-- **Доступ с Mac (Krita) и для Claude Code:**
+- **Доступ с Mac (Krita) и для Codex:**
   - ComfyUI слушает локальную сеть: `--listen 0.0.0.0 --port 8188` для portable или адрес
     сервера в настройках ComfyUI Desktop;
   - в брандмауэре Windows открыть порт 8188 только для частной сети.
