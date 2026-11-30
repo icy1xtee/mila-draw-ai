@@ -27,6 +27,7 @@ FAMILIES = {"illustrious": "WAI-Illustrious (Illustrious / NoobAI)", "anima": "A
             "krea2": "Krea 2 Turbo", "flux": "FLUX"}
 KINDS = {"style": "Стиль", "detail": "Детали", "quality": "Качество", "clothes": "Одежда",
          "effect": "Эффект", "concept": "Приём", "service": "Служебная", "other": "Другое"}
+COMMERCIAL_LABELS = {True: "да", False: "нет", None: "—"}
 
 
 def sha256(path):
@@ -124,13 +125,13 @@ def doc():
             trig = e.get("trigger") or " / ".join(v["word"] for v in e.get("variants", [])) or "—"
             out.append(f"| [{e['title']}](#{anchors[e['file']]}) | {KINDS.get(e.get('kind'), '')} | "
                        f"{e.get('hint', '')} | `{trig}` | {fmt(e.get('strength'))} | "
-                       f"{'да' if e.get('license', {}).get('images_commercial') else 'нет'} |")
+                       f"{COMMERCIAL_LABELS[e.get('license', {}).get('images_commercial')]} |")
         out.append("")
         for e in group:
             out += [f"### {e['title']}", ""]
             missing = " ⚠️ файла нет на диске" if on_disk and e["file"] not in on_disk else ""
-            out.append(f"`{e['file']}` · {e.get('version', '')} · автор {e.get('author', '?')} · "
-                       f"[Civitai]({e.get('source', '')}){missing}")
+            source = f" · [Civitai]({e['source']})" if e.get("source") else ""
+            out.append(f"`{e['file']}` · {e.get('version', '')} · автор {e.get('author', '?')}{source}{missing}")
             out += ["", e.get("hint", ""), ""]
             if e.get("trigger"):
                 out.append(f"- **Слово-ключ** (добавляется само): `{e['trigger']}`")
@@ -147,8 +148,9 @@ def doc():
             out += [f"- **Как использовать:** {line}" for line in e.get("how", [])]
             out += [f"- **Как не надо:** {line}" for line in e.get("avoid", [])]
             lic = e.get("license", {})
-            out.append(f"- **Лицензия:** продавать картинки — {'да' if lic.get('images_commercial') else 'нет'}"
-                       + (f". {lic['note']}" if lic.get("note") else ""))
+            if lic:
+                out.append(f"- **Лицензия:** продавать картинки — {COMMERCIAL_LABELS[lic.get('images_commercial')]}"
+                           + (f". {lic['note']}" if lic.get("note") else ""))
             out.append("")
     undescribed = sorted(on_disk - {e["file"] for e in entries})
     if undescribed:

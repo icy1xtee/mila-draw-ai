@@ -1,0 +1,51 @@
+{
+  "model_type": "STABLE_DIFFUSION_XL_10_BASE",
+  "training_method": "LORA",
+  "output_model_format": "KOHYA_LORA",
+  "output_dtype": "FLOAT_16",
+  "train_device": "cuda",
+  "temp_device": "cpu",
+  "train_dtype": "BFLOAT_16",
+  "fallback_train_dtype": "FLOAT_32",
+  "unet": {
+    "train": true,
+    "weight_dtype": "BFLOAT_16",
+    "gradient_checkpointing": true
+  },
+  "text_encoder": {
+    "train": false,
+    "weight_dtype": "BFLOAT_16"
+  },
+  "text_encoder_2": {
+    "train": false,
+    "weight_dtype": "BFLOAT_16"
+  },
+  "vae": {
+    "weight_dtype": "FLOAT_32"
+  },
+  "optimizer": {
+    "optimizer": "ADAMW_8BIT"
+  },
+  "batch_size": 1,
+  "gradient_accumulation_steps": 1,
+  "lora_rank": 16,
+  "lora_alpha": 16,
+  "layer_filter_preset": "full",
+  "layer_filter": "",
+  "learning_rate": 0.0001,
+  "learning_rate_warmup_steps": 0,
+  "epochs": 3,
+  "resolution": "1024",
+  "aspect_ratio_bucketing": true,
+  "latent_caching": true,
+  "enable_autocast_cache": false,
+  "tensorboard": false,
+  "samples": [],
+  "sample_after_unit": "NEVER",
+  "save_every": 1,
+  "save_every_unit": "EPOCH",
+  "save_filename_prefix": "mila-style-v1-",
+  "backup_after": 1,
+  "backup_after_unit": "EPOCH",
+  "backup_before_save": true
+}

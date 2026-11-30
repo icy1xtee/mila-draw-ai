@@ -2,6 +2,19 @@
   "_doc": "LoRA in C:\\AI\\ComfyUI\\ComfyUI\\models\\loras\\<family>\\. Single source for Mila Draw AI (the LoRA block) and for the docs (msi/scripts/lora_catalog.py doc → msi/catalog/loras.md and README.md next to the files). Filled from Civitai by file hash (msi/scripts/lora_catalog.py scan). file: path inside loras/ with /. family: illustrious | anima | krea2 | flux (a file without an entry gets the family from its folder). kind: style | detail | quality | clothes | effect | concept | service. hint: one line, what it does. trigger: always added to the prompt when the LoRA is on. variants: [{word, title}] — one is chosen on the page and added to the prompt. words: [{text, title}] — optional words, tapped into the prompt. strength: default; range: slider. settings: what the author recommends (the page can apply it). how / avoid: lines for the page and the docs. license: images_commercial = Civitai allows selling generated images; note = what else to know. All texts in Russian, no project or story context.",
   "loras": [
     {
+      "file": "illustrious/mila-style-v1-210.safetensors",
+      "family": "illustrious",
+      "kind": "style",
+      "title": "Стиль Милы v1",
+      "hint": "Стилизованные лица, объёмный рендер и насыщенные цветные блики.",
+      "trigger": "mila_render_style",
+      "strength": 0.8,
+      "range": [0, 1.2],
+      "how": ["Начните с силы 0,8 на WAI-Illustrious v17. Триггер добавляется автоматически."],
+      "author": "Мила (рисунки)",
+      "version": "v1 · 210 шагов"
+    },
+    {
       "file": "anima/DynamicPoser_slider_ANIMA.safetensors",
       "family": "anima",
       "kind": "concept",
