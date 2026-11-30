@@ -414,7 +414,7 @@ async function openTask(id) {
   ui.attach = h("section", { class: "block attach" });
   ui.presets = h("section", { class: "block" });
   ui.model = h("section", { class: "block" });
-  // AI helper: Mila writes what she wants, Claude fills the prompt and suggests settings.
+  // AI helper: Mila writes what she wants, Codex fills the prompt and suggests settings.
   ui.wish = h("textarea", {
     rows: 3, value: S.draft.wish,
     placeholder: "Своими словами, по-русски: что хотите получить. Помощник заполнит промпт и подскажет настройки",
@@ -454,7 +454,7 @@ async function openTask(id) {
   ui.brainstorm = h("section", { class: "block brainstorm" },
     h("label", { class: "label" }, "Мозговой штурм"),
     h("p", { class: "small muted" },
-      "Claude посмотрит фото и придумает разных персонажей по его мотивам. Потом каждую идею " +
+      "Codex посмотрит фото и придумает разных персонажей по его мотивам. Потом каждую идею " +
       "нарисуют выбранные модели — по описанию, без фото: так они не копируют исходник, а " +
       "фантазируют. Понравившуюся картинку откройте и нажмите «Доработать»."),
     field("Пожелание", ui.bsWish),
@@ -557,7 +557,7 @@ function refreshComposer() {
   const ui = S.ui;
   ui.brainstorm.classList.toggle("hidden", !bs);
   for (const el of [ui.model, ui.loras, ui.promptBlock, ui.submit]) el.classList.toggle("hidden", bs);
-  ui.assistant.classList.toggle("hidden", bs || !S.catalog.claude);
+  ui.assistant.classList.toggle("hidden", bs || !S.catalog.codex);
   if (bs) {
     renderBrainstorm();
     return;
@@ -568,7 +568,7 @@ function refreshComposer() {
   renderPromptTools();
   const m = model();
   S.ui.negativeBox.classList.toggle("hidden", !m.negative_works);
-  const how = S.catalog.claude ? " — по-английски, или попросите ИИ-помощника выше" : " — по-английски";
+  const how = S.catalog.codex ? " — по-английски, или попросите ИИ-помощника выше" : " — по-английски";
   S.ui.prompt.placeholder = (mode() === "text" ? "Что нарисовать" : "Что поменять или добавить") + how;
   const n = S.draft.count;
   S.ui.submit.textContent = n > 1 ? `Нарисовать ×${n}` : "Нарисовать";
@@ -597,15 +597,16 @@ function renderAttach() {
 
 function analysisView(it, interactive) {
   const a = it.analysis || {};
-  if (a.status === "pending") return h("p", { class: "small muted thinking" }, "Claude смотрит картинку…");
-  if (a.status === "off") return h("p", { class: "small muted" }, "Claude недоступен");
+  if (a.status === "pending") return h("p", { class: "small muted thinking" }, "Codex смотрит картинку…");
+  if (a.status === "off" && !S.catalog.codex)
+    return h("p", { class: "small muted" }, "Codex недоступен");
   if (a.status === "error") {
     return h("div", {},
       h("p", { class: "small error" }, "Не получилось описать: " + (a.message || "")),
       h("button", { class: "link", onclick: () => describe(it.file, true) }, "Повторить"));
   }
   if (a.status !== "done") {
-    return interactive && S.catalog.claude
+    return interactive && S.catalog.codex
       ? h("button", { class: "link", onclick: () => describe(it.file) }, "Описать картинку")
       : null;
   }
@@ -640,7 +641,7 @@ function analysisView(it, interactive) {
 
 const splitTags = (text) => (text || "").split(",").map((t) => t.trim()).filter(Boolean);
 
-// Technique tags, for descriptions made before Claude returned them separately.
+// Technique tags, for descriptions made before Codex returned them separately.
 const MEDIUM = new Set(["sketch", "rough sketch", "lineart", "monochrome", "greyscale", "colored sketch",
   "traditional media", "digital media (artwork)", "photo (medium)", "graphite (medium)", "pencil (medium)",
   "ink (medium)", "unfinished", "partially colored", "flat color", "spot color"]);
@@ -681,7 +682,7 @@ function attach(file) {
   saveDraft();
   refreshComposer();
   const it = item(file);
-  if (it && !it.analysis && S.catalog.claude) describe(file);
+  if (it && !it.analysis && S.catalog.codex) describe(file);
   S.ui.attach.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -1285,7 +1286,7 @@ function pasteWeights(e) {
 const SETTING_NAMES = { steps: "шаги", cfg: "CFG", denoise: "сила изменений", count: "картинок" };
 
 function renderAssistant() {
-  if (!S.catalog.claude) return;
+  if (!S.catalog.codex) return;
   const tip = S.draft.tip;
   const m = model();
   const sets = tip && tip.model === m.key ? Object.entries(tip.settings || {}) : [];
@@ -1293,7 +1294,7 @@ function renderAssistant() {
     h("div", { class: "row" },
       h("button", {
         class: "btn", disabled: S.assisting || !S.draft.wish.trim(), onclick: runAssistant,
-      }, S.assisting ? "Claude думает…" : "Заполнить промпт")),
+      }, S.assisting ? "Codex думает…" : "Заполнить промпт")),
     tip && tip.text && h("div", { class: "tip" },
       h("p", {}, linkify(tip.text)),
       sets.length > 0 && h("div", { class: "row" },
@@ -1356,8 +1357,8 @@ function brainstormModels() {
 
 function renderBrainstorm() {
   const d = S.draft;
-  if (!S.catalog.claude) {
-    fill(S.ui.bsOut, h("p", { class: "small warn" }, "Нужен Claude — на этой машине он недоступен."));
+  if (!S.catalog.codex) {
+    fill(S.ui.bsOut, h("p", { class: "small warn" }, "Нужен Codex — на этой машине он недоступен."));
     return;
   }
   const chosen = new Set(brainstormModels().map((m) => m.key));
@@ -1369,7 +1370,7 @@ function renderBrainstorm() {
         d.bsCount = n; saveDraft(); renderBrainstorm();
       })))),
     h("button", { class: "btn", disabled: S.brainstorming, onclick: runBrainstorm },
-      S.brainstorming ? "Claude придумывает… (≈ 30–60 с)" : d.ideas.length ? "Придумать заново" : "Придумать идеи"),
+      S.brainstorming ? "Codex придумывает… (≈ 30–60 с)" : d.ideas.length ? "Придумать заново" : "Придумать идеи"),
     d.ideas.length > 0 && h("div", { class: "ideas" }, d.ideas.map((idea) =>
       h("label", { class: "idea" + (idea.on ? " on" : "") },
         h("input", {

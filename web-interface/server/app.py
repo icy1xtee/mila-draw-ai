@@ -10,10 +10,10 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import catalog, claude, config, tasks
+from . import catalog, codex, config, tasks
 from .comfy import Comfy
 from .jobs import Jobs
 
@@ -29,9 +29,9 @@ async def lifespan(app):
     background = [asyncio.create_task(comfy.listen()), asyncio.create_task(jobs.worker())]
     if not config.PASSWORD:
         log.warning("STUDIO_PASSWORD is empty: anyone on the network can open the page")
-    if claude.available():
+    if codex.available():
         for rel in tasks.pending_analyses():  # descriptions the last run did not finish
-            claude.describe_later(rel)
+            codex.describe_later(rel)
     yield
     for task in background:
         task.cancel()
@@ -85,7 +85,7 @@ async def get_catalog():
     samplers, schedulers = await comfy.sampler_options()
     return {**catalog.public(await comfy.list_models("loras"), samplers, schedulers,
                              await comfy.list_models("upscale_models")),
-            "claude": claude.available()}
+            "codex": codex.available()}
 
 
 @app.get("/api/status")
@@ -177,7 +177,7 @@ async def delete_picture(path: str):
 
 @app.post("/api/tasks/{task_id}/uploads")
 async def upload(task_id: str, files: list[UploadFile] = File(...)):
-    """Attach pictures; Claude starts describing each one at once."""
+    """Attach pictures; Codex starts describing each one at once."""
     _task(task_id)
     saved = []
     for f in files:
@@ -189,8 +189,9 @@ async def upload(task_id: str, files: list[UploadFile] = File(...)):
         except ValueError as e:
             raise HTTPException(400, str(e))
         saved.append(item)
-        if claude.available():
-            claude.describe_later(item["file"])
+        if codex.available():
+            codex.describe_later(item["file"])
+            item["analysis"] = {"status": "pending"}
         else:
             tasks.set_analysis(item["file"], {"status": "off"})
             item["analysis"] = {"status": "off"}
@@ -200,8 +201,8 @@ async def upload(task_id: str, files: list[UploadFile] = File(...)):
 @app.post("/api/describe")
 async def describe(data: dict = Body(...)):
     """Describe a picture (a result taken back into work, or a retry after an error)."""
-    if not claude.available():
-        raise HTTPException(503, "Claude не установлен на этой машине")
+    if not codex.available():
+        raise HTTPException(503, "Codex не установлен на этой машине")
     path = data.get("file", "")
     try:
         meta = tasks.get_meta(path)
@@ -210,12 +211,12 @@ async def describe(data: dict = Body(...)):
     analysis = meta.get("analysis") or {}
     if analysis.get("status") in ("done", "pending") and not data.get("again"):
         return analysis
-    claude.describe_later(path)
+    codex.describe_later(path)
     return {"status": "pending"}
 
 
 def _pictures(files):
-    """Attached pictures: checked paths and Claude's descriptions of them."""
+    """Attached pictures: checked paths and Codex's descriptions of them."""
     result = []
     for f in list(files or [])[:4]:
         try:
@@ -229,8 +230,8 @@ def _pictures(files):
 @app.post("/api/assistant")
 async def assistant(data: dict = Body(...)):
     """AI helper: Mila's words → prompt, negative, settings to change, a tip."""
-    if not claude.available():
-        raise HTTPException(503, "Claude не установлен на этой машине")
+    if not codex.available():
+        raise HTTPException(503, "Codex не установлен на этой машине")
     wish = (data.get("wish") or "").strip()
     if not wish:
         raise HTTPException(400, "Напишите, что хотите получить")
@@ -247,16 +248,16 @@ async def assistant(data: dict = Body(...)):
     settings = {k: v for k, v in (data.get("settings") or {}).items()
                 if k in ("steps", "cfg", "denoise", "count")}
     try:
-        return await claude.assistant(wish, key, model, mode, pictures, preset, settings)
+        return await codex.assistant(wish, key, model, mode, pictures, preset, settings)
     except RuntimeError as e:
-        raise HTTPException(502, f"Claude: {e}")
+        raise HTTPException(502, f"Codex: {e}")
 
 
 @app.post("/api/brainstorm")
 async def brainstorm(data: dict = Body(...)):
     """Photo → several different character ideas (the page then draws them in chosen models)."""
-    if not claude.available():
-        raise HTTPException(503, "Claude не установлен на этой машине")
+    if not codex.available():
+        raise HTTPException(503, "Codex не установлен на этой машине")
     task = _task(data.get("task_id", ""))
     images = list(data.get("images") or [])[:4]
     if not images:
@@ -266,11 +267,11 @@ async def brainstorm(data: dict = Body(...)):
         raise HTTPException(400, "Картинка не из этой задачи")
     try:
         count = max(2, min(int(data.get("count") or 4), 8))
-        return await claude.brainstorm(images, data.get("wish", ""), count)
+        return await codex.brainstorm(images, data.get("wish", ""), count)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except RuntimeError as e:
-        raise HTTPException(502, f"Claude: {e}")
+        raise HTTPException(502, f"Codex: {e}")
 
 
 # --- generation -------------------------------------------------------------------------------
@@ -327,7 +328,12 @@ def get_thumb(path: str, size: int = 480):
 
 @app.get("/")
 def index():
-    return FileResponse(config.STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+    page = (config.STATIC / "index.html").read_text(encoding="utf-8")
+    for asset in ("app.js", "app.css"):
+        version = hashlib.sha256((config.STATIC / asset).read_bytes()).hexdigest()[:12]
+        url = f"/static/{asset}"
+        page = page.replace(f'"{url}"', f'"{url}?v={version}"')
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/static", StaticFiles(directory=config.STATIC), name="static")

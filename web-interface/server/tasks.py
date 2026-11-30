@@ -3,7 +3,7 @@
     task.json            title, created
     <picture>.png|jpg    pictures Mila attached and pictures the models drew, side by side
     <picture>.json       what the picture is: {"type": "upload" | "generated", "time", ...};
-                         Claude's description goes into "analysis"
+                         Codex's description goes into "analysis"
 
 The task's history is these .json files sorted by time; generated pictures of one submission
 share "job".

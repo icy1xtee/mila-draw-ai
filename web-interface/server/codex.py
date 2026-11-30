@@ -1,72 +1,72 @@
-"""Claude in Mila Draw AI: describes attached pictures and turns Mila's words into a prompt.
-
-Runs Claude Code headless (`claude -p`, prompt on stdin) in --restricted mode: no Bash, no web,
-file tools confined to the working directory.
-
-- describe: tool Read only, working directory = the task folder; answer {description, tags}
-  is stored in the picture's .json ("analysis").
-- assistant: no tools; Mila's wish → prompt, negative, settings to change and a tip
-  (claude/assistant.md). The prompt takes its content only from the wish (and, for img2img,
-  from the picture's description).
-- brainstorm: tool Read, working directory = the task folder; a photo → several different
-  character ideas, each as tags (tag models) and as sentences (FLUX) (claude/brainstorm.md).
-"""
+"""Codex CLI integration for the prompt helper, image descriptions and character ideas."""
 
 import asyncio
 import json
 import logging
+import os
 import shutil
 import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import catalog, config, tasks
 
-log = logging.getLogger("mila.claude")
+log = logging.getLogger("mila.codex")
 
-_running = asyncio.Semaphore(2)  # 16 GB RAM: at most two Claude processes at once
+_running = asyncio.Semaphore(2)  # 16 GB RAM: at most two Codex processes at once
 _background = set()
 
 
 def available():
-    return shutil.which(config.CLAUDE_BIN) is not None
+    return shutil.which(config.CODEX_BIN) is not None
 
 
 def _render(template_name, **values):
-    text = (config.CLAUDE_DIR / template_name).read_text(encoding="utf-8")
+    text = (config.CODEX_DIR / template_name).read_text(encoding="utf-8")
     for key, value in values.items():
         text = text.replace("{" + key + "}", str(value))
     return text
 
 
-async def run_claude(prompt, cwd, tools, timeout=300):
-    """Run `claude -p` with the prompt on stdin; returns (result text, info dict)."""
-    exe = shutil.which(config.CLAUDE_BIN)
+async def run_codex(prompt, images=(), timeout=300):
+    """Return the final message from the installed Codex CLI."""
+    exe = shutil.which(config.CODEX_BIN)
     if not exe:
-        raise RuntimeError("claude не найден в PATH")
-    args = [exe, "-p", "--restricted", "--strict-mcp-config", "--no-session-persistence",
-            "--output-format", "json", "--permission-mode", "acceptEdits",
-            "--permission-prompts", "none", "--tools", ",".join(tools) if tools else "",
-            "--model", config.CLAUDE_MODEL]
+        raise RuntimeError("Codex CLI не найден на MSI")
+    args = [exe, "-a", "never", "exec", "--ignore-user-config", "--ephemeral",
+            "--skip-git-repo-check", "--sandbox", "read-only", "--disable", "shell_tool",
+            "-c", 'web_search="disabled"', "--color", "never"]
+    if config.CODEX_MODEL:
+        args += ["--model", config.CODEX_MODEL]
+    for image in images:
+        args += ["--image", str(image)]
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith("STUDIO_") and key not in {"OPENAI_API_KEY", "CODEX_API_KEY"}}
     started = time.monotonic()
     async with _running:
-        process = await asyncio.create_subprocess_exec(
-            *args, cwd=str(cwd), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE)
-        try:
-            out, err = await asyncio.wait_for(process.communicate(prompt.encode("utf-8")), timeout)
-        except asyncio.TimeoutError:
-            process.kill()
-            raise RuntimeError(f"Claude не ответил за {timeout} с")
-    seconds = round(time.monotonic() - started, 1)
-    try:
-        data = json.loads(out.decode("utf-8", errors="replace"))
-    except ValueError:
-        raise RuntimeError((err or out).decode("utf-8", errors="replace").strip()[:500]
-                           or f"claude завершился с кодом {process.returncode}")
-    if data.get("is_error"):
-        raise RuntimeError(str(data.get("result") or data.get("subtype"))[:500])
-    # total_cost_usd in the answer is an API-price estimate; Claude runs on Pavel's
-    # subscription, so it is not a real cost and is not stored.
-    return data.get("result", ""), {"seconds": seconds}
+        with TemporaryDirectory(prefix="mila-codex-") as workdir:
+            reply = Path(workdir) / "reply.txt"
+            process = await asyncio.create_subprocess_exec(
+                *args, "--output-last-message", str(reply), "-", cwd=workdir, env=env,
+                stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.PIPE)
+            try:
+                _, err = await asyncio.wait_for(process.communicate(prompt.encode("utf-8")), timeout)
+            except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+                if process.returncode is None:
+                    process.kill()
+                    await process.wait()
+                if isinstance(e, asyncio.CancelledError):
+                    raise
+                raise RuntimeError(f"Codex не ответил за {timeout} с") from e
+            if process.returncode or not reply.is_file():
+                if any(marker in err.lower() for marker in (b"401 unauthorized", b"not logged in",
+                                                            b"missing bearer", b"missing api key")):
+                    raise RuntimeError("На MSI нужно выполнить codex login")
+                log.warning("Codex CLI failed (exit %s)", process.returncode)
+                raise RuntimeError(f"Codex CLI завершился с кодом {process.returncode}")
+            result = reply.read_text(encoding="utf-8")
+    return result, {"seconds": round(time.monotonic() - started, 1)}
 
 
 def _json_answer(text):
@@ -88,8 +88,7 @@ def describe_later(rel_path):
 async def describe(rel_path):
     image = tasks.resolve(rel_path)
     try:
-        result, info = await run_claude(_render("describe.md", file=image.name), image.parent,
-                                        ["Read"], timeout=240)
+        result, info = await run_codex(_render("describe.md", file=image.name), (image,), timeout=240)
         data = _json_answer(result)
 
         def tag_list(value):
@@ -166,7 +165,7 @@ def _help():
 
 
 def _model_notes(key, model, mode):
-    """What Claude needs to know about the model to advise on settings."""
+    """What Codex needs to know about the model to advise on settings."""
     params = (mode == "edit" and model.get("edit_params")) or model["params"]
     lines = [f"Стандартные настройки: шагов {params['steps']}, CFG {params['cfg']}, "
              f"сэмплер {params['sampler']}, планировщик {params['scheduler']}."]
@@ -207,7 +206,7 @@ def _clean_settings(raw, model, mode):
 async def assistant(wish, key, model, mode, pictures, preset, settings):
     """Mila's own words → {prompt, negative, settings, tip}.
 
-    pictures: [{description, tags, medium}] of the attached pictures (Claude's descriptions);
+    pictures: [{description, tags, medium}] of the attached pictures (Codex's descriptions);
     preset: the chosen preset or None; settings: what is set now ({steps, cfg, denoise, count}).
     """
     tag_model = catalog.is_tag_model(model)
@@ -233,13 +232,11 @@ async def assistant(wish, key, model, mode, pictures, preset, settings):
         mode=MODES[mode], preset=preset_text, pictures=pictures_text,
         settings=json.dumps(settings, ensure_ascii=False), format=fmt,
         mode_rule=MODE_RULES[mode], negative_rule=NEGATIVE_RULES[negative_works], wish=wish.strip())
-    workdir = config.CACHE / "claude"
-    workdir.mkdir(parents=True, exist_ok=True)
-    result, info = await run_claude(prompt, workdir, [], timeout=120)
+    result, info = await run_codex(prompt, timeout=120)
     try:
         data = _json_answer(result)
     except ValueError:
-        raise RuntimeError("Claude ответил не в том формате, попробуйте ещё раз")
+        raise RuntimeError("Codex ответил не в том формате, попробуйте ещё раз")
     return {
         "prompt": str(data.get("prompt") or "").strip(),
         "negative": str(data.get("negative") or "").strip() if negative_works else "",
@@ -259,13 +256,13 @@ async def brainstorm(images, wish, count):
     if any(p.parent != folder for p in paths):
         raise ValueError("Картинки должны быть из одной задачи")
     files = ", ".join(p.name for p in paths)
-    result, info = await run_claude(
+    result, info = await run_codex(
         _render("brainstorm.md", files=files, count=count, wish=(wish or "").strip() or "—"),
-        folder, ["Read"], timeout=300)
+        paths, timeout=300)
     try:
         data = _json_answer(result)
     except ValueError:
-        raise RuntimeError("Claude ответил не в том формате, попробуйте ещё раз")
+        raise RuntimeError("Codex ответил не в том формате, попробуйте ещё раз")
     ideas = []
     for idea in data.get("ideas") or []:
         if not isinstance(idea, dict):
@@ -274,5 +271,5 @@ async def brainstorm(images, wish, count):
         if clean["tags"] and clean["text"]:
             ideas.append(clean)
     if not ideas:
-        raise RuntimeError("Claude не вернул идей, попробуйте ещё раз")
+        raise RuntimeError("Codex не вернул идей, попробуйте ещё раз")
     return {"ideas": ideas[:count], **info}

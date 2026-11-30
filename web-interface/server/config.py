@@ -13,7 +13,7 @@ PRESETS = WEB / "presets.json"
 HELP = WEB / "help.json"
 STATIC = WEB / "static"
 CACHE = WEB / ".cache"
-CLAUDE_DIR = WEB / "claude"
+CODEX_DIR = WEB / "codex"
 
 
 def _load_env(path):
@@ -38,9 +38,8 @@ HOST = _env.get("STUDIO_HOST", "0.0.0.0")
 PORT = int(_env.get("STUDIO_PORT", "8000"))
 COMFY_URL = _env.get("STUDIO_COMFY_URL", "http://127.0.0.1:8188").rstrip("/")
 SECRET = (_env.get("STUDIO_SECRET") or PASSWORD or "dev-secret").encode()
-CLAUDE_BIN = _env.get("STUDIO_CLAUDE", "claude")
-# Claude model for describing pictures and the prompt helper: an alias (sonnet, opus) or an id.
-CLAUDE_MODEL = _env.get("STUDIO_CLAUDE_MODEL", "sonnet")
+CODEX_BIN = _env.get("STUDIO_CODEX") or "codex"
+CODEX_MODEL = _env.get("STUDIO_CODEX_MODEL", "")
 MAX_UPLOAD_MB = int(_env.get("STUDIO_MAX_UPLOAD_MB", "50"))
 # Uploaded pictures are stored at most this many pixels on the long side.
 MAX_SIDE = int(_env.get("STUDIO_MAX_SIDE", "2048"))

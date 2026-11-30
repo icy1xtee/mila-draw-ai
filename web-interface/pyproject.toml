@@ -1,7 +1,7 @@
 [project]
 name = "mila-web-interface"
 version = "0.1.0"
-description = "Local web interface for image generation on MSI (ComfyUI + Claude journal)"
+description = "Local web interface for image generation on MSI (ComfyUI + Codex CLI)"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi>=0.115",
