@@ -3,6 +3,11 @@
 Источник — локальный рисунок Милы `content/reference/mila-lora/IMG_7630.PNG`, 1523×2048.
 Подбор ведётся на WAI-Illustrious v17 со «Стилем Милы v1» (чекпойнт LoRA на 210 шагах).
 
+Первый и второй раунды включали img2img с прикреплённым оригиналом. В отдельной
+пользовательской задаче `fdsdsf` после копирования настроек получился режим
+`text`: картинка не перенеслась, поэтому сравнивались разные режимы. Для
+переносимого рецепта нужен третий раунд в режиме «Без шаблона» с пустыми вложениями.
+
 - **Раскладка.** Одна героиня в диагональной парящей позе, колени крупным планом,
   лицо в верхней левой части кадра.
 - **Лицо и костюм.** Длинные серебристо-лиловые волосы, розовые глаза, светлый
@@ -30,7 +35,7 @@
 На seed 7631 при 0,44 сохранились силуэт и сфера у руки. Грани кристалла стали
 резче, а бант ушёл в бирюзу. Во всех трёх финалах сохранён полный рецепт.
 
-## Рецепт
+## Рецепт первого раунда для img2img
 
 1. Прикрепить исходный `IMG_7630.PNG`, выбрать WAI-Illustrious v17 и «Свой промпт».
 2. Включить `illustrious/mila-style-v1-210.safetensors` на **0,8**. Триггер
@@ -75,3 +80,44 @@ LoRA 0,8 и силе изменений 0,36. Эти seed и сила измен
 `open gloved palm in foreground, small black orb just above palm, thin luminous pink ring around orb`,
 `large dark faceted violet crystal behind her, thin purple facet edges` и
 `subtle violet rim light`. Полные графы и промпты сохранены в истории задачи.
+
+## Третий раунд — только промпт, без шаблона
+
+[Финальная задача](http://127.0.0.1:8000/#/t/2026-11-30-img-7630-wai-mila-style-text-only-final) ·
+[Ракурс и вес LoRA](http://127.0.0.1:8000/#/t/2026-11-30-img-7630-wai-mila-style-text-only-draft) ·
+[Диагональная поза](http://127.0.0.1:8000/#/t/2026-11-30-img-7630-wai-mila-style-text-only-pose)
+
+Референс использован для визуальной оценки. Все девять проб сделаны с
+`mode: text`, `inputs: []`, `preset: null`. Пробы с низкой камерой часто
+затемняли верх корсета и делали сферу слишком яркой. Акцент на наклонённой фигуре
+и светлом лифе лучше удержал эти признаки. Точное положение сферы и рисунок
+кристалла варьируются с seed.
+Оба финала повторены в новой пустой задаче. Пиксели совпали с выбранными пробами,
+а в сохранённых параметрах подтверждены `mode: text`, `inputs: []` и `preset: null`.
+
+Общие настройки: WAI‑Illustrious v17, 832×1152, 28 шагов, CFG 6,
+`euler_ancestral` / `normal`, теги качества и hires fix выключены.
+Файл LoRA — `illustrious/mila-style-v1-210.safetensors`. Триггер добавляется автоматически.
+
+| Вариант | LoRA | Seed | Визуальная оценка |
+| --- | --- | --- | --- |
+| A | 1,0 | 8412 | Ближе по цвету, лицу, светлому лифу и масштабу ближней ноги. Сфера вверху справа, вместо граней кристалла — световые дуги |
+| B | 0,85 | 11801 | Ближе по фигуре слева, согнутому колену справа и наличию кристалла. Кристаллы светлее, сфера справа, местами появляется ореол |
+
+Промпт A:
+
+```text
+(dutch angle:1.17), (extreme foreshortening:1.2), (from below:1.1), floating reclining diagonally, head in upper left, knees toward camera in lower right, knees cropped by right edge, dynamic perspective, upper thighs in foreground, 1girl, adult woman, solo, fantasy sorceress, very long silver hair, lavender shadows in hair, wispy side-swept bangs, crimson eyes, heavy eyelids, parted lips, looking at viewer, (white boned corset bodice:1.25), off shoulders, pale lavender fabric, small blue ribbon on bodice, black choker, long dark gloves, violet thighhigh boots, (open gloved palm in left foreground:1.13), small black orb just above palm, thin luminous magenta ring around the orb, (dark navy starfield:1.15), large dark translucent violet crystal behind her, sharp purple facet edges, tiny stars, soft lilac shading, thin clean lineart, glossy hair highlights
+```
+
+Промпт B:
+
+```text
+1girl, adult woman, solo, (reclining sideways:1.25), (diagonal composition:1.2), tilted head, leaning back, upper body to the left, foreshortened legs to the right, bent knees, cowboy shot, (white bustier:1.25), white sweetheart neckline, pale lavender satin corset, small blue ribbon on chest, black choker, dark purple long gloves, violet thighhigh boots, very long silver lavender hair, side-swept bangs, pink eyes, half-closed eyes, lips parted, looking at viewer, (glowing black orb above an open palm:1.15), thin pink halo, (giant angular violet crystal behind the woman:1.2), dark starry background, deep navy shadows, thin purple edge highlights, fine lineart, soft cel shading
+```
+
+Негатив для обоих:
+
+```text
+worst quality, low quality, blurry, extra limbs, malformed hands, hair bow, bow on head, black corset, bright background, text, watermark
+```
